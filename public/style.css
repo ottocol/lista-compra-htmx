@@ -1,0 +1,265 @@
+/* Mismos estilos que la versión Vue (style.css + los <style scoped> de cada componente).
+   Sin "scoped", los selectores llevan una clase o id para no pisarse entre sí. */
+
+:root {
+  font-family: system-ui, sans-serif;
+  color: #26362d;
+  background: #f4f6f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: clamp(2rem, 6vw, 5rem) 1rem;
+}
+
+main {
+  width: min(100%, 720px);
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 2rem;
+  text-align: center;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  letter-spacing: -0.04em;
+}
+
+:focus-visible {
+  outline: 3px solid #79b894;
+  outline-offset: 3px;
+}
+
+/* ---------- Login (Login.vue) ---------- */
+
+.login {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 440px);
+  margin: 0 auto 2rem;
+  padding: 1.75rem;
+  border: 1px solid #dce5dc;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 32px rgb(36 67 45 / 8%);
+}
+
+.login label {
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.login label:first-child {
+  margin-top: 0;
+}
+
+.login input:not([type="submit"]) {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid #cbd8cc;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.login input[type="submit"] {
+  margin-top: 1rem;
+  padding: 0.9rem 1.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: #367b57;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login input[type="submit"]:hover {
+  background: #286245;
+}
+
+/* En Vue el error era un alert(); aquí el servidor lo pinta en la página */
+.login .error {
+  margin: 0.5rem 0 0;
+  color: #9b5b55;
+  font-weight: 600;
+}
+
+/* ---------- Cabecera de la lista (ListaCompra.vue) ---------- */
+
+.bienvenida {
+  margin: 1rem 0;
+}
+
+/* el logout es un formulario (POST) para que un simple enlace no pueda cerrar la sesión */
+.logout {
+  display: inline;
+}
+
+.ayuda {
+  margin: 0 0 0.75rem;
+  color: #66766a;
+  font-size: 0.95rem;
+}
+
+#lista {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid #dce5dc;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 32px rgb(36 67 45 / 8%);
+}
+
+/* Lo que en Vue era v-if="productos.length>0" / v-else lo resuelve CSS:
+   si la lista no tiene hijos, se oculta y aparece el mensaje de "vacía" */
+#lista:empty {
+  display: none;
+}
+
+#lista:not(:empty) + .vacia {
+  display: none;
+}
+
+/* ---------- Nuevo producto (NuevoProducto.vue) ---------- */
+
+#form_producto {
+  margin-bottom: 1.5rem;
+}
+
+#form_producto label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.campos {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.campos input {
+  min-width: 0;
+  flex: 1;
+  padding: 0.9rem 1rem;
+  border: 1px solid #cbd8cc;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 1.15rem;
+}
+
+.campos button {
+  padding: 0.9rem 1.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: #367b57;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.campos button:hover {
+  background: #286245;
+}
+
+/* ---------- Un producto (Producto.vue) ---------- */
+
+#lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 76px;
+  padding: 0.7rem 1.25rem;
+}
+
+#lista li + li {
+  border-top: 1px solid #e8eee8;
+}
+
+#lista li:hover {
+  background: #f9fbf8;
+}
+
+.producto {
+  flex: 1;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.producto.comprado {
+  color: #8b988e;
+  text-decoration: line-through;
+}
+
+.accion {
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #367b57;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.accion:hover {
+  background: #eef5ef;
+}
+
+.eliminar {
+  color: #9b5b55;
+  font-size: 1.6rem;
+}
+
+.eliminar:hover {
+  background: #fff0ed;
+}
+
+.edicion {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+}
+
+.edicion input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #cbd8cc;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 480px) {
+  .campos {
+    flex-direction: column;
+  }
+
+  .campos button {
+    width: 100%;
+  }
+
+  #lista .producto {
+    font-size: 1.2rem;
+  }
+}
