@@ -22,11 +22,14 @@ export function pagina(contenido) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
   <script src="/htmx/htmx.min.js"></script>
+  <!-- Si al ir "atrás" htmx no tiene copia de la página, que la recargue entera
+       (así el servidor puede redirigir al login si ya no hay sesión) -->
+  <meta name="htmx-config" content='{"refreshOnHistoryMiss": true}'>
   <title>Lista de la compra</title>
 </head>
 <!-- Si el servidor responde con error (4xx/5xx), htmx no cambia nada en la página:
      mostramos el mensaje como hacía la versión Vue con alert() -->
-<body hx-on::response-error="alert(event.detail.xhr.responseText)">
+<body hx-boost="true" hx-on::response-error="alert(event.detail.xhr.responseText)">
   <main>
     <h1>Lista de la compra</h1>
     ${contenido}
@@ -50,9 +53,11 @@ export function login(error = '') {
 
 // Equivale a ListaCompra.vue
 // Ojo: sin espacios entre los <li> para que #lista:empty funcione (ver style.css)
+// hx-history="false": con hx-boost, htmx guarda copias de las páginas visitadas para el botón
+// "atrás". Sin esto, tras hacer logout, "atrás" volvería a enseñar la lista del usuario.
 export function lista(email, productos) {
   return `
-    <div class="bienvenida">
+    <div class="bienvenida" hx-history="false">
       Bienvenid@, <span id="usuario">${esc(email)}</span>
       <form class="logout" method="post" action="/logout"><button>Logout</button></form>
     </div>
