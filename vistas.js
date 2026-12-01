@@ -88,8 +88,27 @@ export function producto(p) {
     `<button class="producto ${p.comprado ? 'comprado' : ''}"
              hx-put="/productos/${p.id}/comprado" hx-vals='{"comprado": ${!p.comprado}}'
              hx-target="closest li" hx-swap="outerHTML">${esc(p.nombre)}</button>
+     <button class="accion" title="Editar"
+             hx-get="/productos/${p.id}/edicion" hx-target="closest li" hx-swap="outerHTML">✎</button>
      <button class="accion eliminar" title="Eliminar"
              hx-delete="/productos/${p.id}" hx-confirm="¿Eliminar &quot;${esc(p.nombre)}&quot;?"
              hx-target="closest li" hx-swap="outerHTML">x</button>` +
+    `</li>`
+}
+
+// El <li> en modo edición (el v-else de Producto.vue).
+// En Vue, "editando" era estado local del componente; aquí no hay estado en el cliente:
+// el servidor devuelve un <li> distinto según el modo.
+//  - Guardar: PUT con el nombre; vuelve el <li> normal
+//  - Cancelar o Escape: GET del <li> normal, sin cambios
+export function productoEdicion(p) {
+  const volver = `hx-get="/productos/${p.id}" hx-target="closest li" hx-swap="outerHTML"`
+  return `<li id="producto-${p.id}">` +
+    `<form class="edicion" hx-put="/productos/${p.id}" hx-target="closest li" hx-swap="outerHTML">
+       <input type="text" name="nombre" required value="${esc(p.nombre)}" autofocus
+              ${volver} hx-trigger="keyup[key=='Escape']">
+       <button type="submit" class="accion">Guardar</button>
+       <button type="button" class="accion" ${volver}>Cancelar</button>
+     </form>` +
     `</li>`
 }

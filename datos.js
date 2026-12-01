@@ -77,3 +77,20 @@ export async function borrarProducto(supabase, id) {
   const { error } = await supabase.from('lista').delete().eq('id', id)
   if (error) throw new Error('Error al borrar producto: ' + error.message)
 }
+
+export async function obtenerProducto(supabase, id) {
+  const { data, error } = await supabase.from('lista').select(CAMPOS).eq('id', id).single()
+  if (error) throw new Error('Error al obtener producto: ' + error.message)
+  return data
+}
+
+export async function setNombre(supabase, id, nombre) {
+  const { data, error } = await supabase
+    .from('lista')
+    .update({ nombre })
+    .eq('id', id)
+    .select(CAMPOS)
+    .single()
+  if (error) throw new Error('Error al editar producto: ' + error.message)
+  return data
+}

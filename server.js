@@ -1,7 +1,7 @@
 import express from 'express'
 import { PUERTO } from './config.js'
 import { crearCliente, login, logout, getUsuario, obtenerProductos, crearProducto,
-         setComprado, borrarProducto } from './datos.js'
+         setComprado, borrarProducto, obtenerProducto, setNombre } from './datos.js'
 import * as vistas from './vistas.js'
 
 const app = express()
@@ -72,6 +72,21 @@ app.post('/productos', async (req, res) => {
 app.put('/productos/:id/comprado', async (req, res) => {
   const actualizado = await setComprado(req.supabase, req.params.id, req.body.comprado === 'true')
   res.send(vistas.producto(actualizado))
+})
+
+// Editar el nombre ("click to edit"): tres rutas para los dos modos del <li>
+app.get('/productos/:id', async (req, res) => {
+  res.send(vistas.producto(await obtenerProducto(req.supabase, req.params.id)))
+})
+
+app.get('/productos/:id/edicion', async (req, res) => {
+  res.send(vistas.productoEdicion(await obtenerProducto(req.supabase, req.params.id)))
+})
+
+app.put('/productos/:id', async (req, res) => {
+  const nombre = (req.body.nombre ?? '').trim()
+  if (!nombre) return res.status(400).send('El nombre no puede estar vacío')
+  res.send(vistas.producto(await setNombre(req.supabase, req.params.id, nombre)))
 })
 
 // Borrar: respuesta vacía -> htmx sustituye el <li> por nada
