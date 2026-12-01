@@ -57,6 +57,7 @@ export function lista(email, productos) {
       <form class="logout" method="post" action="/logout"><button>Logout</button></form>
     </div>
     ${nuevoProducto()}
+    <p class="ayuda">Pulsa un producto para marcarlo como comprado.</p>
     <ul id="lista">${productos.map(producto).join('')}</ul>
     <p class="ayuda vacia">La lista está vacía.</p>`
 }
@@ -78,6 +79,17 @@ export function nuevoProducto() {
 }
 
 // Equivale a Producto.vue
+// Cada botón hace una petición y sustituye el <li> entero (hx-target="closest li", hx-swap="outerHTML")
+//  - pulsar el nombre: PUT con el nuevo valor de "comprado"; el servidor devuelve el <li> actualizado
+//  - x: DELETE; el servidor devuelve un texto vacío, así que el <li> desaparece
+// El <li> no lleva espacios ni saltos de línea por fuera (ver #lista:empty en style.css)
 export function producto(p) {
-  return `<li id="producto-${p.id}"><span class="producto ${p.comprado ? 'comprado' : ''}">${esc(p.nombre)}</span></li>`
+  return `<li id="producto-${p.id}">` +
+    `<button class="producto ${p.comprado ? 'comprado' : ''}"
+             hx-put="/productos/${p.id}/comprado" hx-vals='{"comprado": ${!p.comprado}}'
+             hx-target="closest li" hx-swap="outerHTML">${esc(p.nombre)}</button>
+     <button class="accion eliminar" title="Eliminar"
+             hx-delete="/productos/${p.id}" hx-confirm="¿Eliminar &quot;${esc(p.nombre)}&quot;?"
+             hx-target="closest li" hx-swap="outerHTML">x</button>` +
+    `</li>`
 }

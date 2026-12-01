@@ -59,3 +59,21 @@ export async function crearProducto(supabase, usuario, nombre) {
   if (error) throw new Error('Error al crear producto: ' + error.message)
   return data
 }
+
+// Las modificaciones devuelven el producto actualizado: el servidor lo necesita
+// para pintar el <li> nuevo (en Vue, el cliente ya tenía los datos en memoria)
+export async function setComprado(supabase, id, valor) {
+  const { data, error } = await supabase
+    .from('lista')
+    .update({ comprado: valor })
+    .eq('id', id)
+    .select(CAMPOS)
+    .single()
+  if (error) throw new Error('Error al actualizar producto: ' + error.message)
+  return data
+}
+
+export async function borrarProducto(supabase, id) {
+  const { error } = await supabase.from('lista').delete().eq('id', id)
+  if (error) throw new Error('Error al borrar producto: ' + error.message)
+}

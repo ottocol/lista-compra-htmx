@@ -1,6 +1,7 @@
 import express from 'express'
 import { PUERTO } from './config.js'
-import { crearCliente, login, logout, getUsuario, obtenerProductos, crearProducto } from './datos.js'
+import { crearCliente, login, logout, getUsuario, obtenerProductos, crearProducto,
+         setComprado, borrarProducto } from './datos.js'
 import * as vistas from './vistas.js'
 
 const app = express()
@@ -65,6 +66,18 @@ app.post('/productos', async (req, res) => {
   if (!nombre) return res.status(400).send('El nombre no puede estar vacío')
   const nuevo = await crearProducto(req.supabase, req.usuario, nombre)
   res.send(vistas.producto(nuevo))
+})
+
+// Marcar/desmarcar: el valor nuevo lo manda el botón (hx-vals) y se devuelve el <li> actualizado
+app.put('/productos/:id/comprado', async (req, res) => {
+  const actualizado = await setComprado(req.supabase, req.params.id, req.body.comprado === 'true')
+  res.send(vistas.producto(actualizado))
+})
+
+// Borrar: respuesta vacía -> htmx sustituye el <li> por nada
+app.delete('/productos/:id', async (req, res) => {
+  await borrarProducto(req.supabase, req.params.id)
+  res.send('')
 })
 
 // Cualquier error: se registra y se devuelve el mensaje como texto
