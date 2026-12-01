@@ -48,3 +48,14 @@ export async function obtenerProductos(supabase) {
   if (error) throw new Error('Error al obtener productos: ' + error.message)
   return data
 }
+
+// Crea un producto y devuelve el objeto creado (con su id asignado por la BD)
+export async function crearProducto(supabase, usuario, nombre) {
+  const { data, error } = await supabase
+    .from('lista')
+    .insert({ nombre, comprado: false, usuario: usuario.id })
+    .select(CAMPOS)
+    .single()
+  if (error) throw new Error('Error al crear producto: ' + error.message)
+  return data
+}

@@ -1,11 +1,12 @@
 import express from 'express'
 import { PUERTO } from './config.js'
-import { crearCliente, login, logout, getUsuario, obtenerProductos } from './datos.js'
+import { crearCliente, login, logout, getUsuario, obtenerProductos, crearProducto } from './datos.js'
 import * as vistas from './vistas.js'
 
 const app = express()
 app.use(express.urlencoded({ extended: false }))   // datos de formularios
 app.use(express.static('public'))
+app.use('/htmx', express.static('node_modules/htmx.org/dist'))  // htmx.min.js
 
 // Cada petición lleva su propio cliente de Supabase con la sesión de sus cookies
 app.use((req, res, next) => {
@@ -44,12 +45,26 @@ app.use(async (req, res, next) => {
     req.usuario = usuario
     return next()
   }
+  // Si la petición viene de htmx (p.ej. al añadir un producto con la sesión caducada),
+  // una redirección normal metería la página de login dentro de la lista.
+  // Con la cabecera HX-Redirect le pedimos a htmx que cargue /login como página completa.
+  if (req.get('HX-Request')) return res.set('HX-Redirect', '/login').end()
   res.redirect('/login')
 })
 
 app.get('/', async (req, res) => {
   const productos = await obtenerProductos(req.supabase)
   res.send(vistas.pagina(vistas.lista(req.usuario.email, productos)))
+})
+
+// ---------- Rutas que usa htmx: devuelven fragmentos de HTML, no páginas ----------
+
+// Añadir: devuelve solo el <li> nuevo, que htmx pega al final de la lista
+app.post('/productos', async (req, res) => {
+  const nombre = (req.body.nombre ?? '').trim()
+  if (!nombre) return res.status(400).send('El nombre no puede estar vacío')
+  const nuevo = await crearProducto(req.supabase, req.usuario, nombre)
+  res.send(vistas.producto(nuevo))
 })
 
 // Cualquier error: se registra y se devuelve el mensaje como texto

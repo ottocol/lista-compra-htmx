@@ -21,9 +21,12 @@ export function pagina(contenido) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
+  <script src="/htmx/htmx.min.js"></script>
   <title>Lista de la compra</title>
 </head>
-<body>
+<!-- Si el servidor responde con error (4xx/5xx), htmx no cambia nada en la página:
+     mostramos el mensaje como hacía la versión Vue con alert() -->
+<body hx-on::response-error="alert(event.detail.xhr.responseText)">
   <main>
     <h1>Lista de la compra</h1>
     ${contenido}
@@ -53,8 +56,25 @@ export function lista(email, productos) {
       Bienvenid@, <span id="usuario">${esc(email)}</span>
       <form class="logout" method="post" action="/logout"><button>Logout</button></form>
     </div>
+    ${nuevoProducto()}
     <ul id="lista">${productos.map(producto).join('')}</ul>
     <p class="ayuda vacia">La lista está vacía.</p>`
+}
+
+// Equivale a NuevoProducto.vue
+// hx-post: envía el formulario por AJAX
+// hx-target + hx-swap: el <li> que devuelve el servidor se añade al final de #lista
+// hx-on::after-request: si ha ido bien, vacía el formulario
+export function nuevoProducto() {
+  return `
+    <form id="form_producto" hx-post="/productos" hx-target="#lista" hx-swap="beforeend"
+          hx-on::after-request="if (event.detail.successful) this.reset()">
+      <label for="nuevo_producto">Nuevo producto</label>
+      <div class="campos">
+        <input id="nuevo_producto" name="nombre" type="text" placeholder="Por ejemplo, café" required>
+        <button type="submit">Añadir</button>
+      </div>
+    </form>`
 }
 
 // Equivale a Producto.vue
